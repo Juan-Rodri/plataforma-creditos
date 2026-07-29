@@ -1,0 +1,13 @@
+import { Pool } from 'pg';
+
+// Pool reutilizable en desarrollo (hot-reload crea multiples instancias)
+const globalForPg = globalThis as unknown as { pool?: Pool };
+
+export const pool =
+  globalForPg.pool ??
+  new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 5,
+  });
+
+if (process.env.NODE_ENV !== 'production') globalForPg.pool = pool;
